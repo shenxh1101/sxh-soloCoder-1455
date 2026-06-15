@@ -1,0 +1,258 @@
+@media (max-width: 1400px) {
+  .app-container {
+    grid-template-columns: 260px 1fr 360px;
+  }
+  
+  .material-card {
+    padding: var(--spacing-3);
+  }
+}
+
+@media (max-width: 1200px) {
+  .app-container {
+    grid-template-columns: 1fr 360px;
+    grid-template-rows: auto 1fr;
+  }
+  
+  .sidebar {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    height: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--color-border);
+  }
+  
+  .nav-list {
+    flex-direction: row;
+    overflow-x: auto;
+    padding: var(--spacing-2);
+  }
+  
+  .nav-item {
+    flex-shrink: 0;
+    min-width: 120px;
+  }
+  
+  .main-content {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  
+  .right-panel {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}
+
+@media (max-width: 1024px) {
+  .app-container {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr auto;
+  }
+  
+  .main-content {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  
+  .right-panel {
+    grid-column: 1;
+    grid-row: 3;
+    max-height: 400px;
+    border-left: none;
+    border-top: 1px solid var(--color-border);
+  }
+  
+  .budget-planner {
+    grid-template-columns: 220px 1fr;
+  }
+  
+  .floor-plan-container {
+    min-height: 400px;
+  }
+  
+  .stage-timeline {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  body {
+    font-size: 14px;
+  }
+  
+  .app-header {
+    padding: var(--spacing-3) var(--spacing-4);
+  }
+  
+  .app-title {
+    font-size: var(--font-size-lg);
+  }
+  
+  .sidebar {
+    padding: var(--spacing-2);
+  }
+  
+  .nav-list {
+    gap: var(--spacing-2);
+  }
+  
+  .nav-item {
+    min-width: 100px;
+    padding: var(--spacing-2) var(--spacing-3);
+    font-size: var(--font-size-sm);
+  }
+  
+  .main-content {
+    padding: var(--spacing-4);
+  }
+  
+  .right-panel {
+    padding: var(--spacing-4);
+  }
+  
+  .budget-planner {
+    grid-template-columns: 1fr;
+  }
+  
+  .material-library {
+    order: 2;
+  }
+  
+  .floor-plan-area {
+    order: 1;
+  }
+  
+  .material-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .floor-plan-container {
+    min-height: 300px;
+  }
+  
+  .budget-table {
+    font-size: var(--font-size-sm);
+  }
+  
+  .budget-table th,
+  .budget-table td {
+    padding: var(--spacing-2);
+  }
+  
+  .modal-content {
+    width: 95vw;
+    max-height: 90vh;
+    margin: 5vh auto;
+    padding: var(--spacing-4);
+  }
+  
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .project-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .supplier-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .export-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .bottom-nav {
+    display: flex;
+  }
+  
+  .app-header .header-actions {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .material-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .card-title {
+    font-size: var(--font-size-base);
+  }
+  
+  .btn {
+    padding: var(--spacing-2) var(--spacing-4);
+    font-size: var(--font-size-sm);
+    min-height: 40px;
+  }
+  
+  .input,
+  .select,
+  .textarea {
+    padding: var(--spacing-2) var(--spacing-3);
+    font-size: var(--font-size-sm);
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .material-card {
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  
+  .room {
+    touch-action: manipulation;
+  }
+  
+  .btn,
+  .nav-item,
+  .project-card,
+  .supplier-card,
+  .export-card {
+    min-height: 44px;
+  }
+  
+  .material-card {
+    min-height: 48px;
+  }
+}
+
+@media print {
+  .sidebar,
+  .app-header,
+  .right-panel,
+  .btn-group,
+  .bottom-nav {
+    display: none !important;
+  }
+  
+  .app-container {
+    display: block;
+  }
+  
+  .main-content {
+    padding: 0;
+  }
+  
+  .page {
+    display: block !important;
+  }
+  
+  .card {
+    break-inside: avoid;
+    box-shadow: none;
+    border: 1px solid var(--color-border);
+  }
+  
+  .budget-table {
+    font-size: 12px;
+  }
+  
+  .over-budget {
+    background-color: #fee2e2 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

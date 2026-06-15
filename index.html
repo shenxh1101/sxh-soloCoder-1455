@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>装修预算与施工进度管理系统</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+  <div class="app-container">
+    <header class="app-header">
+      <div class="app-title">
+        <span class="app-title-icon">🏠</span>
+        <span>装修预算与施工进度管理系统</span>
+      </div>
+      <div class="header-actions">
+        <span class="badge badge-accent" id="current-project-badge">
+          <span id="current-project-name">请选择项目</span>
+        </span>
+      </div>
+    </header>
+
+    <nav class="sidebar">
+      <ul class="nav-list">
+        <li class="nav-item active" data-page="projects">
+          <span class="nav-icon">📋</span>
+          <span>项目管理</span>
+        </li>
+        <li class="nav-item" data-page="budget">
+          <span class="nav-icon">💰</span>
+          <span>预算规划</span>
+        </li>
+        <li class="nav-item" data-page="progress">
+          <span class="nav-icon">📊</span>
+          <span>施工进度</span>
+        </li>
+        <li class="nav-item" data-page="suppliers">
+          <span class="nav-icon">🏢</span>
+          <span>供应商管理</span>
+        </li>
+        <li class="nav-item" data-page="export">
+          <span class="nav-icon">📤</span>
+          <span>导出中心</span>
+        </li>
+      </ul>
+    </nav>
+
+    <main class="main-content">
+      <section id="page-projects" class="page active">
+        <div class="card-header">
+          <h2 class="card-title">
+            <span class="card-title-icon">📋</span>
+            项目管理
+          </h2>
+          <button class="btn btn-accent" id="btn-create-project">
+            ➕ 新建项目
+          </button>
+        </div>
+        <div class="project-grid" id="project-list">
+          <div class="create-project-card" id="btn-create-project-card">
+            <div class="create-project-icon">➕</div>
+            <div class="create-project-text">创建新项目</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="page-budget" class="page">
+        <div class="budget-planner">
+          <div class="material-library">
+            <h3 class="card-title mb-4">
+              <span class="card-title-icon">🧱</span>
+              材料库
+            </h3>
+            <div class="material-tabs" id="material-tabs">
+            </div>
+            <div class="material-grid" id="material-grid">
+            </div>
+          </div>
+          <div class="floor-plan-area">
+            <div class="card-header">
+              <h3 class="card-title">
+                <span class="card-title-icon">🗺️</span>
+                <span id="floor-plan-title">户型平面图</span>
+              </h3>
+              <span class="badge badge-primary" id="floor-plan-area-badge">建筑面积: - ㎡</span>
+            </div>
+            <div class="floor-plan-container" id="floor-plan-container">
+              <div class="empty-state">
+                <div class="empty-state-icon">🏠</div>
+                <div class="empty-state-title">请先选择一个项目</div>
+                <div class="empty-state-description">从左侧项目管理中选择或创建一个项目开始预算规划</div>
+              </div>
+            </div>
+            <div class="room-info" id="room-info" style="display: none;">
+              <span class="room-info-title">提示：将左侧材料拖拽到对应房间区域</span>
+              <span class="room-info-materials" id="room-materials-info"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="page-progress" class="page">
+        <div class="card-header mb-5">
+          <h3 class="card-title">
+            <span class="card-title-icon">📊</span>
+            施工进度看板
+          </h3>
+          <div class="flex items-center gap-4">
+            <span class="badge badge-accent" id="overall-progress-badge">总体进度: 0%</span>
+          </div>
+        </div>
+        <div id="progress-empty-state" class="empty-state">
+          <div class="empty-state-icon">📋</div>
+          <div class="empty-state-title">请先选择一个项目</div>
+          <div class="empty-state-description">从左侧项目管理中选择或创建一个项目开始跟踪进度</div>
+        </div>
+        <div class="stage-timeline" id="stage-timeline" style="display: none;">
+        </div>
+      </section>
+
+      <section id="page-suppliers" class="page">
+        <div class="card-header mb-5">
+          <h3 class="card-title">
+            <span class="card-title-icon">🏢</span>
+            供应商管理
+          </h3>
+          <button class="btn btn-accent" id="btn-add-supplier">
+            ➕ 添加供应商
+          </button>
+        </div>
+        <div id="supplier-list">
+        </div>
+      </section>
+
+      <section id="page-export" class="page">
+        <div class="card-header mb-5">
+          <h3 class="card-title">
+            <span class="card-title-icon">📤</span>
+            导出中心
+          </h3>
+        </div>
+        <div id="export-empty-state" class="empty-state">
+          <div class="empty-state-icon">📁</div>
+          <div class="empty-state-title">请先选择一个项目</div>
+          <div class="empty-state-description">从左侧项目管理中选择一个项目后才能导出相关文档</div>
+        </div>
+        <div class="export-grid" id="export-grid" style="display: none;">
+          <div class="export-card" id="export-excel">
+            <span class="export-icon">📊</span>
+            <h4 class="export-title">导出预算清单 (Excel)</h4>
+            <p class="export-description">导出包含材料明细、费用汇总、预算对比的完整Excel文件</p>
+            <p class="export-meta">支持 Excel 2007+ 格式 (.xlsx)</p>
+          </div>
+          <div class="export-card" id="export-report">
+            <span class="export-icon">📄</span>
+            <h4 class="export-title">导出施工进度报告 (HTML)</h4>
+            <p class="export-description">生成包含项目信息、各阶段进度、现场照片的独立HTML报告</p>
+            <p class="export-meta">可直接在浏览器中打开或打印</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="right-panel">
+      <div id="budget-summary-panel">
+        <div class="budget-summary">
+          <div class="budget-summary-title">项目总预算</div>
+          <div class="budget-summary-amount" id="total-budget-amount">¥0.00</div>
+          <div class="budget-breakdown">
+            <div class="budget-breakdown-item">
+              <div class="budget-breakdown-label">材料费</div>
+              <div class="budget-breakdown-value" id="material-budget">¥0.00</div>
+            </div>
+            <div class="budget-breakdown-item">
+              <div class="budget-breakdown-label">人工费</div>
+              <div class="budget-breakdown-value" id="labor-budget">¥0.00</div>
+            </div>
+            <div class="budget-breakdown-item">
+              <div class="budget-breakdown-label">自定义项目</div>
+              <div class="budget-breakdown-value" id="custom-budget">¥0.00</div>
+            </div>
+            <div class="budget-breakdown-item">
+              <div class="budget-breakdown-label">实际支出</div>
+              <div class="budget-breakdown-value" id="total-actual">¥0.00</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h4 class="card-title">
+              <span class="card-title-icon">📝</span>
+              预算对比
+            </h4>
+          </div>
+          <div class="budget-table-container">
+            <table class="budget-table" id="budget-table">
+              <thead>
+                <tr>
+                  <th>项目</th>
+                  <th>预算</th>
+                  <th>实际</th>
+                  <th>差额</th>
+                </tr>
+              </thead>
+              <tbody id="budget-table-body">
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td><strong>合计</strong></td>
+                  <td id="total-budget-cell">¥0.00</td>
+                  <td id="total-actual-cell">¥0.00</td>
+                  <td id="total-diff-cell">¥0.00</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        <div class="card mt-4">
+          <div class="card-header">
+            <h4 class="card-title">
+              <span class="card-title-icon">➕</span>
+              自定义项目
+            </h4>
+            <button class="btn btn-secondary btn-sm" id="btn-add-custom-item">
+              添加
+            </button>
+          </div>
+          <div id="custom-items-list">
+            <p class="text-center" style="color: var(--color-text-muted); padding: var(--spacing-4);">
+              暂无自定义项目
+            </p>
+          </div>
+        </div>
+
+        <div class="card mt-4">
+          <div class="card-header">
+            <h4 class="card-title">
+              <span class="card-title-icon">💵</span>
+              实际支出
+            </h4>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">材料费实际支出</label>
+              <input type="number" class="input" id="actual-materials" placeholder="0" min="0" step="0.01">
+            </div>
+            <div class="form-group">
+              <label class="form-label">人工费实际支出</label>
+              <input type="number" class="input" id="actual-labor" placeholder="0" min="0" step="0.01">
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <nav class="bottom-nav">
+      <div class="bottom-nav-item active" data-page="projects">
+        <span>📋</span>
+        <span>项目</span>
+      </div>
+      <div class="bottom-nav-item" data-page="budget">
+        <span>💰</span>
+        <span>预算</span>
+      </div>
+      <div class="bottom-nav-item" data-page="progress">
+        <span>📊</span>
+        <span>进度</span>
+      </div>
+      <div class="bottom-nav-item" data-page="suppliers">
+        <span>🏢</span>
+        <span>供应商</span>
+      </div>
+      <div class="bottom-nav-item" data-page="export">
+        <span>📤</span>
+        <span>导出</span>
+      </div>
+    </nav>
+  </div>
+
+  <div class="modal-overlay" id="project-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title" id="project-modal-title">创建新项目</h3>
+        <button class="modal-close" onclick="hideModal('project-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="project-form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">项目名称 *</label>
+              <input type="text" class="input" id="project-name" placeholder="请输入项目名称" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">建筑面积 (㎡)</label>
+              <input type="number" class="input" id="project-area" placeholder="自动根据户型计算" min="1">
+            </div>
+            <div class="form-group">
+              <label class="form-label">业主姓名</label>
+              <input type="text" class="input" id="project-owner" placeholder="请输入业主姓名">
+            </div>
+            <div class="form-group">
+              <label class="form-label">联系电话</label>
+              <input type="tel" class="input" id="project-phone" placeholder="请输入联系电话">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">选择户型 *</label>
+            <div class="floor-plan-options" id="floor-plan-options">
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="hideModal('project-modal')">取消</button>
+        <button class="btn btn-primary" id="btn-save-project">创建项目</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="supplier-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title" id="supplier-modal-title">添加供应商</h3>
+        <button class="modal-close" onclick="hideModal('supplier-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="supplier-form">
+          <input type="hidden" id="supplier-id">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">供应商名称 *</label>
+              <input type="text" class="input" id="supplier-name" placeholder="请输入供应商名称" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">联系人 *</label>
+              <input type="text" class="input" id="supplier-contact" placeholder="请输入联系人姓名" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">联系电话 *</label>
+              <input type="tel" class="input" id="supplier-phone" placeholder="请输入联系电话" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">供应材料类型 *</label>
+              <input type="text" class="input" id="supplier-materials" placeholder="如：地板,瓷砖" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">地址</label>
+            <input type="text" class="input" id="supplier-address" placeholder="请输入供应商地址">
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="hideModal('supplier-modal')">取消</button>
+        <button class="btn btn-primary" id="btn-save-supplier">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="custom-item-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">添加自定义项目</h3>
+        <button class="modal-close" onclick="hideModal('custom-item-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="custom-item-form">
+          <input type="hidden" id="custom-item-id">
+          <div class="form-group">
+            <label class="form-label">项目名称 *</label>
+            <input type="text" class="input" id="custom-item-name" placeholder="如：拆墙、垃圾清运" required>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">预算金额 (元) *</label>
+              <input type="number" class="input" id="custom-item-budget" placeholder="0" min="0" step="0.01" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">实际支出 (元)</label>
+              <input type="number" class="input" id="custom-item-actual" placeholder="0" min="0" step="0.01">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">备注</label>
+            <textarea class="textarea" id="custom-item-remark" placeholder="请输入备注信息"></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="hideModal('custom-item-modal')">取消</button>
+        <button class="btn btn-primary" id="btn-save-custom-item">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="stage-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title" id="stage-modal-title">编辑施工阶段</h3>
+        <button class="modal-close" onclick="hideModal('stage-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="stage-id">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">实际开始日期</label>
+            <input type="date" class="input" id="stage-start">
+          </div>
+          <div class="form-group">
+            <label class="form-label">实际结束日期</label>
+            <input type="date" class="input" id="stage-end">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">完成进度 (%)</label>
+          <input type="range" class="input" id="stage-percent" min="0" max="100" value="0">
+          <div class="text-right mt-2">
+            <span class="badge badge-accent" id="stage-percent-value">0%</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">现场照片 (最多3张)</label>
+          <div class="stage-photos" id="stage-photos">
+          </div>
+          <input type="file" id="stage-photo-input" accept="image/*" multiple style="display: none;">
+          <button type="button" class="btn btn-secondary btn-sm mt-3" id="btn-add-photo">
+            📷 添加照片
+          </button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="hideModal('stage-modal')">取消</button>
+        <button class="btn btn-primary" id="btn-save-stage">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/budget.js"></script>
+  <script src="js/progress.js"></script>
+  <script src="js/drag.js"></script>
+  <script src="js/export.js"></script>
+  <script src="js/supplier.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
